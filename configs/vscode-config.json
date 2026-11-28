@@ -1,0 +1,25 @@
+{
+	"name": "AGY Cli",
+	"vendor": "customendpoint",
+	"apiType": "chat-completions",
+	"models": [
+		{
+			"id": "gemini-4-hydrogen-low",
+			"name": "Gemini 4 Hydrogen (Low)",
+			"url": "http://localhost:8000/v1/chat/completions",
+			"toolCalling": true,
+			"vision": true,
+			"maxInputTokens": 128000,
+			"maxOutputTokens": 16000
+		},
+		{
+			"id": "gemini-3.8-flash-low",
+			"name": "Gemini 3.8 Flash (Low)",
+			"url": "http://localhost:8000/v1/chat/completions",
+			"toolCalling": true,
+			"vision": true,
+			"maxInputTokens": 128000,
+			"maxOutputTokens": 16000
+		}
+	]
+}

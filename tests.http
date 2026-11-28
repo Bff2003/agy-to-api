@@ -1,0 +1,57 @@
+@baseUrl = http://localhost:8000
+
+### Listar modelos disponíveis
+GET {{baseUrl}}/v1/models
+Accept: application/json
+
+###
+
+### Chat completion (normal)
+POST {{baseUrl}}/v1/chat/completions
+Content-Type: application/json
+
+{
+  "model": "gemini-4-hydrogen-low",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Explica-me em 2 frases o que faz este projeto."
+    }
+  ],
+  "stream": false
+}
+
+###
+
+### Chat completion (streaming)
+POST {{baseUrl}}/v1/chat/completions
+Content-Type: application/json
+
+{
+  "model": "gemini-4-hydrogen-low",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Diz olá!"
+    }
+  ],
+  "stream": true
+}
+
+###
+
+### Chat completion (continuar sessão)
+POST {{baseUrl}}/v1/chat/completions
+Content-Type: application/json
+
+{
+  "model": "gemini-4-hydrogen-low",
+  "conversation_id": "id-da-conversa",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Continua a partir daqui."
+    }
+  ],
+  "stream": false
+}

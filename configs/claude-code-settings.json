@@ -1,0 +1,10 @@
+{
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:8000",
+    "ANTHROPIC_AUTH_TOKEN": "agy-local",
+    "ANTHROPIC_MODEL": "gemini-4-hydrogen-low",
+    "ANTHROPIC_DEFAULT_OPUS_MODEL": "gemini-4-neon-high",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL": "gemini-4-hydrogen-medium",
+    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "gemini-4-hydrogen-low"
+  }
+}
