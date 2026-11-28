@@ -8,6 +8,7 @@ from pydantic import BaseModel
 
 from agy import Agy
 from shared import cleanup_temp_files, extract_text, parse_tool_calls
+from utils import AgyCommandError
 
 router = APIRouter()
 
@@ -78,12 +79,18 @@ def anthropic_messages(req: AnthropicMessagesRequest) -> Any:
         if req.system:
             lines.append(f"system: {extract_text(req.system, temp_files)}")
         lines.extend(f"{m.role}: {extract_text(m.content, temp_files)}" for m in req.messages)
-        output = Agy(model=req.model).print("\n".join(lines))
+        prompt = "\n".join(lines)
+        output = Agy(model=req.model).print(prompt)
+    except TimeoutError as e:
+        raise HTTPException(status_code=504, detail=str(e)) from e
+    except AgyCommandError as e:
+        status = 400 if "invalid model" in str(e).lower() else 500
+        raise HTTPException(status_code=status, detail=str(e)) from e
     finally:
         cleanup_temp_files(temp_files)
 
     if output is None:
-        raise HTTPException(status_code=500, detail="agy command failed")
+        raise HTTPException(status_code=500, detail="agy returned empty output")
 
     content = output.strip() if isinstance(output, str) else json.dumps(output)
     tool_calls = parse_tool_calls(content) if req.tools else None
@@ -101,5 +108,8 @@ def anthropic_messages(req: AnthropicMessagesRequest) -> Any:
         "content": blocks,
         "stop_reason": stop_reason,
         "stop_sequence": None,
-        "usage": {"input_tokens": 0, "output_tokens": 0},
+        "usage": {
+            "input_tokens": max(1, len(prompt) // 4),
+            "output_tokens": max(1, len(content) // 4),
+        },
     }

@@ -9,6 +9,7 @@ from pydantic import BaseModel
 
 from agy import Agy
 from shared import cleanup_temp_files, extract_text
+from utils import AgyCommandError
 
 router = APIRouter()
 
@@ -151,11 +152,16 @@ def chat_completions(req: ChatCompletionRequest) -> Any:
             if req.conversation_id
             else agy.print(prompt)
         )
+    except TimeoutError as e:
+        raise HTTPException(status_code=504, detail=str(e)) from e
+    except AgyCommandError as e:
+        status = 400 if "invalid model" in str(e).lower() else 500
+        raise HTTPException(status_code=status, detail=str(e)) from e
     finally:
         cleanup_temp_files(temp_files)
 
     if output is None:
-        raise HTTPException(status_code=500, detail="agy command failed")
+        raise HTTPException(status_code=500, detail="agy returned empty output")
 
     content = output.strip() if isinstance(output, str) else json.dumps(output)
     tool_calls = _try_parse_tool_calls(content) if req.tools else None
@@ -182,5 +188,9 @@ def chat_completions(req: ChatCompletionRequest) -> Any:
                 "finish_reason": "tool_calls" if tool_calls else "stop",
             }
         ],
-        "usage": {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0},
+        "usage": {
+            "prompt_tokens": max(1, len(prompt) // 4),
+            "completion_tokens": max(1, len(content) // 4),
+            "total_tokens": max(1, len(prompt) // 4) + max(1, len(content) // 4),
+        },
     }

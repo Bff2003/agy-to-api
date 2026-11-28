@@ -1,16 +1,20 @@
 import subprocess
-import os
 
-def run_command(command, input_data=None):
-    """
-    Run a shell command and return the output.
 
-    Args:
-        command (str): The command to run.
-        input_data (str | None): Optional stdin input for the command.
+class AgyCommandError(RuntimeError):
+    """Raised when the `agy` CLI exits with a non-zero status."""
+
+
+def run_command(command, input_data=None, timeout=None):
     """
+    Run a shell command and return stdout.
+
+    Raises:
+        TimeoutError: If the command exceeds `timeout` seconds.
+        AgyCommandError: If the command exits with a non-zero status.
+    """
+    encoded_input = input_data.encode("utf-8") if input_data is not None else None
     try:
-        encoded_input = input_data.encode('utf-8') if input_data is not None else None
         result = subprocess.run(
             command,
             shell=True,
@@ -18,8 +22,11 @@ def run_command(command, input_data=None):
             input=encoded_input,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
+            timeout=timeout,
         )
-        return result.stdout.decode('utf-8')
+        return result.stdout.decode("utf-8")
+    except subprocess.TimeoutExpired as e:
+        raise TimeoutError(f"Command '{command}' timed out") from e
     except subprocess.CalledProcessError as e:
-        print(f"Command '{command}' failed with error: {e.stderr.decode('utf-8')}")
-        return None
+        stderr = e.stderr.decode("utf-8", errors="replace").strip()
+        raise AgyCommandError(stderr or f"Command '{command}' failed with code {e.returncode}") from e
