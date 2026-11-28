@@ -1,15 +1,20 @@
 # agy-to-api
 
-Python wrapper for the `agy` (Antigravity) CLI and an OpenAI-compatible HTTP API (`GET /v1/models` and `POST /v1/chat/completions`), supporting streaming, sessions (`conversation_id`), tool calling, and vision (`base64` images).
+> *Note: This project was built with AI assistance.*
+
+Python wrapper for the `agy` CLI with a local OpenAI & Anthropic compatible API (works with VS Code, Claude Code, and any OpenAI/Anthropic client).
 
 ## Files
 
 - `agy.py` — `Agy` class (Python wrapper around the `agy` CLI).
-- `api.py` — OpenAI-compatible FastAPI server.
+- `api.py` — FastAPI entry point combining OpenAI and Anthropic routes.
+- `openai_routes.py` — OpenAI-compatible endpoints (`/v1/models`, `/v1/chat/completions`).
+- `anthropic_routes.py` — Anthropic-compatible endpoints (`/v1/messages`, `/api/hello`).
+- `shared.py` — Shared helpers for multimodal text/image extraction and temp file cleanup.
 - `utils.py` — `run_command` helper for running CLI commands.
 - `example.py` — Examples of using the `Agy` class directly in Python.
 - `tests.http` — Sample HTTP requests to test the API.
-- `vscode-config.json` — Sample `customendpoint` configuration for VS Code.
+- `configs/` — Sample client configurations (`vscode-config.json` for VS Code and `claude-code-settings.json` for Claude Code).
 - `requirements.txt` — Python dependencies (`fastapi`, `uvicorn`).
 
 ## Installation
@@ -28,12 +33,12 @@ The server will be available at `http://localhost:8000`.
 
 ### Endpoints
 
-- `GET /v1/models` — Lists available model IDs via `agy models`.
-- `POST /v1/chat/completions` — OpenAI-compatible chat completions:
-  - `stream: true/false`
-  - `conversation_id` (optional) to continue an existing session
-  - `tools` / `tool_calls`
-  - `image_url` (`data:image/...;base64,...`)
+- **OpenAI**:
+  - `GET /v1/models` — Lists available model IDs via `agy models`.
+  - `POST /v1/chat/completions` — Supports `stream`, `conversation_id`, `tools`/`tool_calls`, and `image_url` (`data:image/...;base64,...`).
+- **Anthropic (Claude Code)**:
+  - `GET/HEAD /api/hello` — Healthcheck endpoint.
+  - `POST /v1/messages` — Anthropic Messages API with `stream: true/false`.
 
 ## Direct Python Usage
 
@@ -45,6 +50,7 @@ print(agy.print("Hello!"))
 print(agy.list_models())
 ```
 
-## VS Code Configuration
+## Client Configuration
 
-Copy the contents of `vscode-config.json` into your VS Code custom endpoint settings.
+- **VS Code**: Copy `configs/vscode-config.json` into your VS Code custom endpoint settings.
+- **Claude Code**: Copy `configs/claude-code-settings.json` to `~/.claude/settings.json`.
